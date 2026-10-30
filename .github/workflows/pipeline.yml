@@ -6,7 +6,7 @@ on:
         description: "Choose a pipeline stage"
         required: true
         type: choice
-        options: [dry-run, preflight, self-test, research, produce]
+        options: [dry-run, preflight, self-test, research, produce, render]
         default: self-test
       candidate:
         description: "Ranked research candidate to draft (1 = highest)"
@@ -32,6 +32,10 @@ jobs:
         with:
           python-version: "3.11"
           cache: "pip"
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
