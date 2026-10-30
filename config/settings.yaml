@@ -1,0 +1,30 @@
+project:
+  name: auto-faceless-youtube
+  timezone: Asia/Kolkata
+
+channel:
+  niche_hypothesis:
+    - science
+    - psychology
+    - technology
+    - unusual_history
+  target_duration_seconds: 40
+  aspect_ratio: "9:16"
+  resolution: "1080x1920"
+
+publishing:
+  enabled: false
+  mode: private_test
+  max_public_uploads_per_rolling_24h: 2
+  preferred_times_ist:
+    - "09:30"
+    - "21:30"
+
+pipeline:
+  mode: dry_run
+  require_editorial_approval: true
+  generate_video: false
+  upload_video: false
+
+notifications:
+  telegram_enabled: false
