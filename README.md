@@ -1,83 +1,55 @@
 # Auto Faceless YouTube — Shorts Factory
 
-A cloud-first automation project for researching, scripting, producing, quality-checking, and scheduling original YouTube Shorts.
+A cloud-first project to research, script, produce, quality-check and eventually publish original YouTube Shorts.
 
-## Current status
+## Current status: Milestone 1 — research discovery
 
-**Milestone 0: repository and cloud preflight foundation**
-
-- Private-repository-first design.
-- GitHub Actions manual trigger.
-- Safe preflight report.
-- No public publishing, media generation, or paid API calls are enabled yet.
-
-## Planned pipeline
-
-1. Research topics and collect trustworthy source links.
-2. Score ideas against channel fit, freshness, originality, and evidence quality.
-3. Draft a short script with multiple hooks and an editorial critique.
-4. Convert the approved script into a scene-by-scene storyboard.
-5. Render a recurring animated stickman/explainer visual style.
-6. Generate narration, captions, and sound design.
-7. Run technical and editorial quality checks.
-8. Upload privately for review, then schedule only after approval.
-9. Read YouTube analytics at comparable video ages and use results to improve future episodes.
-
-## Safety defaults
-
-The settings in `config/settings.yaml` intentionally set:
-
-- `publishing.enabled: false`
-- `pipeline.mode: dry_run`
-- `pipeline.generate_video: false`
-- `pipeline.upload_video: false`
-- `pipeline.require_editorial_approval: true`
-
-Do not change these to enable public publishing until OAuth, quota handling, rights checks, upload scheduling, and the rolling 24-hour upload cap have been implemented and tested.
-
-## Run locally
-
-Python 3.11 or newer:
-
-```bash
-python -m pip install -r requirements.txt
-python src/main.py --mode dry-run
-```
+- GitHub Actions manual trigger and safe preflight.
+- RSS discovery from configured NASA, ESA and NIH feeds.
+- Heuristic ranking and downloadable JSON + Markdown reports.
+- No LLM calls, video generation, or YouTube uploads yet.
 
 ## Run in GitHub Actions
 
-Open **Actions → Shorts Factory → Run workflow** and select `dry-run` or `preflight`. The workflow creates a downloadable `preflight-report` artifact.
+Open **Actions → Shorts Factory → Run workflow** and select:
+- `dry-run`: safe configuration check.
+- `preflight`: explicit setup check.
+- `research`: fetch RSS feeds and rank candidate research leads.
 
-## GitHub Actions secrets (later stages)
+After completion, download the `shorts-factory-reports` artifact. Open `research-candidates.md` first.
 
-Add secrets only when the corresponding integration is implemented:
+## Research safety
 
-- `GEMINI_API_KEY` — optional research/script provider.
-- `GROQ_API_KEY` — optional fallback provider.
-- `YOUTUBE_CLIENT_SECRET_JSON` — OAuth client configuration; user authorization/token lifecycle still needs to be implemented securely.
-- `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` — optional alerts.
+Scores are discovery heuristics, not truth or virality scores. Headlines are leads, not verified facts. Open original sources, check dates and evidence, and fact-check every claim before scripting or publishing.
 
-Never commit API keys, OAuth tokens, cookies, or private credentials to this repository.
+## Safety defaults
 
-## Design constraints
+- Public publishing disabled.
+- Video generation and upload disabled.
+- Editorial approval required.
+- The two-public-uploads-per-rolling-24h limit is a required future safeguard; it is not implemented yet.
 
-- Maximum two public uploads in any rolling 24-hour window, enforced in code against persistent upload history—not merely by cron timing.
-- A failed QC check must block publishing.
-- Avoid duplicate/recycled scripts and low-value templated videos.
-- Use only assets, music, and voices whose licenses/terms permit the intended YouTube use.
-- Free-tier services have quotas and may change their terms or availability. No workflow can guarantee uninterrupted free API access.
+## Planned pipeline
 
-## Roadmap
+1. Research and rank ideas.
+2. Original scripts with source-backed claims and fact checks.
+3. Scene-by-scene storyboards.
+4. Recurring stickman/explainer animation.
+5. Narration, captions and sound design.
+6. Technical and editorial QC.
+7. Private test upload, then approval-based scheduling.
+8. Analytics feedback loop.
 
-- [x] Repository scaffold and safe cloud preflight
-- [ ] Research and idea-ranking module
-- [ ] Script generation and factual-source validation
-- [ ] Storyboard schema and editorial review
-- [ ] Procedural animation renderer integration
-- [ ] Voice, captions, and sound design
-- [ ] Render and QC pipeline
-- [ ] Telegram notifications
-- [ ] YouTube OAuth and private test upload
-- [ ] Persistent upload ledger and rolling 24-hour cap
-- [ ] Analytics feedback loop
-- [ ] Enable scheduled production only after end-to-end tests
+## Credentials
+
+No API keys are needed for the current research stage. Add secrets only when their integrations are implemented. Never commit keys, OAuth tokens, cookies or credentials.
+
+## Local run
+
+Python 3.11+:
+```bash
+python -m pip install -r requirements.txt
+python src/main.py --mode research
+```
+
+Use only assets, music and voices whose licenses permit the intended YouTube use. Avoid repetitive, mass-produced videos with little original value. Free tiers have limits and can change; uninterrupted free access cannot be guaranteed.
