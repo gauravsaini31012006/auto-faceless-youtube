@@ -3,11 +3,15 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Choose a safe pipeline stage"
+        description: "Choose a pipeline stage"
         required: true
         type: choice
-        options: [dry-run, preflight, research]
-        default: dry-run
+        options: [dry-run, preflight, self-test, research, produce]
+        default: self-test
+      candidate:
+        description: "Ranked research candidate to draft (1 = highest)"
+        required: true
+        default: "1"
 permissions:
   contents: read
 concurrency:
@@ -15,9 +19,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   run-pipeline:
-    name: Run selected safe stage
+    name: Run selected pipeline stage
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -35,16 +39,16 @@ jobs:
       - name: Run selected stage
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python src/main.py --mode "${{ inputs.mode }}"
-      - name: Save run reports
+        run: python src/main.py --mode "${{ inputs.mode }}" --candidate "${{ inputs.candidate }}"
+      - name: Save reports and production package
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: shorts-factory-reports
+          name: shorts-factory-output
           path: artifacts/
           if-no-files-found: warn
           retention-days: 14
