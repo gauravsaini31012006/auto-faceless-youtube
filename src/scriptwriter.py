@@ -8,7 +8,7 @@ API="https://generativelanguage.googleapis.com/v1beta/models/{model}:generateCon
 def generate(candidate):
     key=os.getenv("GEMINI_API_KEY")
     if not key: raise RuntimeError("GEMINI_API_KEY is missing. Add it in GitHub Settings > Secrets and variables > Actions.")
-    model=os.getenv("GEMINI_MODEL","gemini-2.5-flash")
+    model=os.getenv("GEMINI_MODEL") or "gemini-2.5-flash"
     prompt=f"""
 Create one original 35-50 second YouTube Short for a faceless animated stickman explainer channel.
 Topic lead (not verified fact): {candidate.get('title')}
