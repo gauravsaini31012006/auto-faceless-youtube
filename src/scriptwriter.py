@@ -30,10 +30,12 @@ Rules:
     body={"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"temperature":0.65,"responseMimeType":"application/json"}}
     req=urllib.request.Request(API.format(model=model),data=json.dumps(body).encode(),headers={"Content-Type":"application/json","x-goog-api-key":key},method="POST")
     try:
-        with urllib.request.urlopen(req,timeout=90) as response: payload=json.loads(response.read())
+        with urllib.request.urlopen(req,timeout=240) as response: payload=json.loads(response.read())
     except urllib.error.HTTPError as e:
         detail=e.read(1200).decode("utf-8","replace")
         raise RuntimeError(f"Gemini API returned HTTP {e.code}: {detail}") from None
+    except TimeoutError:
+        raise RuntimeError("Gemini did not finish responding within 240 seconds. This is a response-timeout, not an API-key error. Try the produce stage again later; the request may have been processed even though the response was not received.") from None
     except urllib.error.URLError as e: raise RuntimeError(f"Could not reach Gemini API: {e.reason}") from None
     try: raw=payload["candidates"][0]["content"]["parts"][0]["text"]
     except (KeyError,IndexError,TypeError): raise RuntimeError("Gemini returned no usable text. Check API key, model availability and safety response.")
