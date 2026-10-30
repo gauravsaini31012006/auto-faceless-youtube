@@ -1,55 +1,59 @@
 # Auto Faceless YouTube — Shorts Factory
 
-A cloud-first project to research, script, produce, quality-check and eventually publish original YouTube Shorts.
+Cloud-first production pipeline for original faceless YouTube Shorts.
 
-## Current status: Milestone 1 — research discovery
+## Implemented now
 
-- GitHub Actions manual trigger and safe preflight.
+- GitHub Actions manual cloud runner and safe preflight.
 - RSS discovery from configured NASA, ESA and NIH feeds.
-- Heuristic ranking and downloadable JSON + Markdown reports.
-- No LLM calls, video generation, or YouTube uploads yet.
+- Ranked research candidates with original source links.
+- Gemini API script generation in structured JSON mode.
+- Storyboard package generation for a recurring original stickman explainer style.
+- Automated first-pass checks for narration length, scene count and unsupported claims.
+- Synthetic self-test mode.
+- No video rendering or YouTube upload is enabled.
 
-## Run in GitHub Actions
+## GitHub Actions modes
 
-Open **Actions → Shorts Factory → Run workflow** and select:
-- `dry-run`: safe configuration check.
-- `preflight`: explicit setup check.
-- `research`: fetch RSS feeds and rank candidate research leads.
+Open **Actions → Shorts Factory → Run workflow**:
+- `self-test`: verifies package assembly without API keys; synthetic test only.
+- `research`: fetches and ranks RSS research leads.
+- `produce`: researches and drafts one script + storyboard using Gemini.
+- `dry-run` / `preflight`: configuration checks.
 
-After completion, download the `shorts-factory-reports` artifact. Open `research-candidates.md` first.
+Download the `shorts-factory-output` artifact. For a `produce` run, inspect `script-draft.json`, `storyboard.json` and `quality-report.json`.
 
-## Research safety
+## Enable Gemini script generation
 
-Scores are discovery heuristics, not truth or virality scores. Headlines are leads, not verified facts. Open original sources, check dates and evidence, and fact-check every claim before scripting or publishing.
+1. Create a Gemini API key in Google AI Studio: https://aistudio.google.com/app/apikey
+2. In this GitHub repository, open **Settings → Secrets and variables → Actions → New repository secret**.
+3. Name the secret exactly `GEMINI_API_KEY`, paste the key as its value, and save.
+4. Run the workflow in `produce` mode.
 
-## Safety defaults
+Never put the key in a code file, workflow YAML, issue, chat message or commit. The workflow passes it to the scriptwriter as an environment secret. The default model is `gemini-2.5-flash`; an optional repository variable named `GEMINI_MODEL` can override it.
 
-- Public publishing disabled.
-- Video generation and upload disabled.
-- Editorial approval required.
-- The two-public-uploads-per-rolling-24h limit is a required future safeguard; it is not implemented yet.
+Gemini API availability, model access, free quotas and billing conditions depend on Google's current account and region settings. Check the terms shown in AI Studio; do not assume unlimited free usage.
 
-## Planned pipeline
+## Editorial safety
 
-1. Research and rank ideas.
-2. Original scripts with source-backed claims and fact checks.
-3. Scene-by-scene storyboards.
-4. Recurring stickman/explainer animation.
-5. Narration, captions and sound design.
-6. Technical and editorial QC.
-7. Private test upload, then approval-based scheduling.
-8. Analytics feedback loop.
+The generated script is a draft, not a verified fact-check. Source links are supplied to the model, and claims are tagged for verification, but the model can still make mistakes. Read the original sources and verify each factual claim before using a script. Automated QC deliberately never authorizes publishing.
 
-## Credentials
+## Still to build
 
-No API keys are needed for the current research stage. Add secrets only when their integrations are implemented. Never commit keys, OAuth tokens, cookies or credentials.
+- Visual renderer and repeatable character animation.
+- TTS voice generation, caption timing, music and SFX.
+- Video render and technical QC.
+- Telegram failure/quota/completion alerts.
+- Secure YouTube OAuth, private test uploads, scheduling and persistent upload ledger.
+- Server-side two-public-uploads-per-rolling-24h enforcement.
+- Analytics feedback and adaptive topic selection.
 
 ## Local run
 
 Python 3.11+:
 ```bash
 python -m pip install -r requirements.txt
-python src/main.py --mode research
+python src/main.py --mode self-test
 ```
 
-Use only assets, music and voices whose licenses permit the intended YouTube use. Avoid repetitive, mass-produced videos with little original value. Free tiers have limits and can change; uninterrupted free access cannot be guaranteed.
+Use only assets, music and voices licensed for the intended use. Avoid repetitive, mass-produced content with little original value. Free tiers have limits and may change.
