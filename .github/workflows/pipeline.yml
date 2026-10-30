@@ -1,47 +1,38 @@
 name: Shorts Factory
-
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Safe initial run mode"
+        description: "Choose a safe pipeline stage"
         required: true
         type: choice
-        options:
-          - dry-run
-          - preflight
+        options: [dry-run, preflight, research]
         default: dry-run
-
 permissions:
   contents: read
-
 concurrency:
   group: shorts-factory-pipeline
   cancel-in-progress: false
-
 jobs:
-  preflight:
-    name: Validate pipeline setup
+  run-pipeline:
+    name: Run selected safe stage
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
         with:
           persist-credentials: false
-
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: "pip"
-
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-
-      - name: Run safe preflight
+      - name: Run selected stage
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -49,11 +40,11 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python src/main.py --mode "${{ inputs.mode }}"
-
-      - name: Save preflight report
+      - name: Save run reports
+        if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: preflight-report
-          path: artifacts/preflight-report.json
-          if-no-files-found: error
+          name: shorts-factory-reports
+          path: artifacts/
+          if-no-files-found: warn
           retention-days: 14
