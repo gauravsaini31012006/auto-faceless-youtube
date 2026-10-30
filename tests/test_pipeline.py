@@ -2,7 +2,9 @@ import sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 import research
+import scriptwriter
 from scriptwriter import write_package
+from renderer import draw_scene
 
 class ResearchTests(unittest.TestCase):
     def test_rss_parsing(self):
@@ -12,6 +14,11 @@ class ResearchTests(unittest.TestCase):
         self.assertEqual(rows[0]["url"],"https://example.org/story")
         score,_=research.score_item(rows[0])
         self.assertGreater(score,0)
+
+class RendererTests(unittest.TestCase):
+    def test_scene_art_is_portrait_image(self):
+        image=draw_scene({"visual_direction":"A research aircraft on a runway","on_screen_text":"Test scene","narration_excerpt":"A short test."},1,1,"Test")
+        self.assertEqual(image.size,(720,1280))
 
 class PackageTests(unittest.TestCase):
     def test_package_outputs_and_never_approves_publishing(self):
