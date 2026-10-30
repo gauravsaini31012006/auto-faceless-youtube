@@ -24,24 +24,29 @@ def self_test(c):
     return {"status":"self_test_passed","qc":qc,"note":"Synthetic test package only; never upload this test video."}
 def main():
     ap=argparse.ArgumentParser(description="Shorts Factory pipeline")
-    ap.add_argument("--mode",choices=("dry-run","preflight","research","draft","produce","self-test"),default="dry-run")
+    ap.add_argument("--mode",choices=("dry-run","preflight","research","draft","produce","render","self-test"),default="dry-run")
     ap.add_argument("--candidate",type=int,default=1,help="1-based ranked research candidate to draft")
     args=ap.parse_args()
     try:
         c=config(); out=ROOT/"artifacts"; out.mkdir(exist_ok=True)
         if args.mode=="self-test":
             result=self_test(c); (out/"self-test-report.json").write_text(json.dumps(result,indent=2),encoding="utf-8"); print(json.dumps(result,indent=2)); return 0
-        if args.mode in {"research","produce"}:
+        if args.mode in {"research","produce","render"}:
             result=research(c); print(f"Research discovered {result['items_found']} candidate(s).")
             if args.mode=="research": return 0
-        if args.mode in {"draft","produce"}:
+        if args.mode in {"draft","produce","render"}:
             path=out/"research-candidates.json"
             if not path.exists(): raise RuntimeError("No research artifact found. Run produce, or run research first in the same job.")
             candidates=json.loads(path.read_text(encoding="utf-8"))["items"]
             if not 1<=args.candidate<=len(candidates): raise RuntimeError(f"Candidate {args.candidate} does not exist; found {len(candidates)}.")
             from scriptwriter import generate,write_package
             draft=generate(candidates[args.candidate-1]); qc=write_package(draft)
-            print(json.dumps({"status":"draft_package_created","title":draft["title"],"qc":qc,"artifacts":["script-draft.json","storyboard.json","quality-report.json"]},indent=2))
+            package={"status":"draft_package_created","title":draft["title"],"qc":qc,"artifacts":["script-draft.json","storyboard.json","quality-report.json"]}
+            if args.mode=="render":
+                from renderer import render
+                package["render"]=render()
+                package["artifacts"].extend(["shorts-preview.mp4","render_work/captions.vtt"])
+            print(json.dumps(package,indent=2))
             return 0
         report=preflight(c,args.mode); (out/"preflight-report.json").write_text(json.dumps(report,indent=2),encoding="utf-8"); print(json.dumps(report,indent=2)); return 0
     except Exception as e:
