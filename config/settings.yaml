@@ -1,30 +1,35 @@
 project:
   name: auto-faceless-youtube
   timezone: Asia/Kolkata
-
 channel:
-  niche_hypothesis:
-    - science
-    - psychology
-    - technology
-    - unusual_history
+  niche_hypothesis: [science, psychology, technology, unusual_history]
   target_duration_seconds: 40
   aspect_ratio: "9:16"
   resolution: "1080x1920"
-
+research:
+  max_candidates: 30
+  feeds:
+    - name: NASA News
+      url: https://www.nasa.gov/feed/
+      pillar: science
+      source_type: primary
+    - name: European Space Agency
+      url: https://www.esa.int/rssfeed/Our_Activities/Space_Science
+      pillar: science
+      source_type: primary
+    - name: NIH News Releases
+      url: https://www.nih.gov/news-events/news-releases/rss.xml
+      pillar: psychology
+      source_type: primary
 publishing:
   enabled: false
   mode: private_test
   max_public_uploads_per_rolling_24h: 2
-  preferred_times_ist:
-    - "09:30"
-    - "21:30"
-
+  preferred_times_ist: ["09:30", "21:30"]
 pipeline:
   mode: dry_run
   require_editorial_approval: true
   generate_video: false
   upload_video: false
-
 notifications:
   telegram_enabled: false
