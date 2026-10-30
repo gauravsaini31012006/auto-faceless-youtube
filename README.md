@@ -12,7 +12,7 @@ Cloud-first production pipeline for original faceless YouTube Shorts.
 - First-pass portrait video rendering with procedural scenes, Edge TTS narration, timed captions and FFmpeg (`render` mode).
 - Automated first-pass checks for narration length, scene count and unsupported claims.
 - Synthetic self-test mode.
-- No video rendering or YouTube upload is enabled.
+- YouTube upload is not implemented or enabled; rendered videos are preview artifacts only.
 
 ## GitHub Actions modes
 
@@ -32,7 +32,7 @@ Download the `shorts-factory-output` artifact from the completed run. For `produ
 3. Name the secret exactly `GEMINI_API_KEY`, paste the key as its value, and save.
 4. Run the workflow in `produce` mode.
 
-Never put the key in a code file, workflow YAML, issue, chat message or commit. The workflow passes it to the scriptwriter as an environment secret. The default model is `gemini-2.5-flash`; an optional repository variable named `GEMINI_MODEL` can override it.
+Never put the key in a code file, workflow YAML, issue, chat message or commit. The workflow passes it to the scriptwriter as an environment secret. The default model is `gemini-3.8-flash`; an optional repository variable named `GEMINI_MODEL` can override it.
 
 Gemini API availability, model access, free quotas and billing conditions depend on Google's current account and region settings. Check the terms shown in AI Studio; do not assume unlimited free usage.
 
@@ -42,9 +42,8 @@ The generated script is a draft, not a verified fact-check. Source links are sup
 
 ## Still to build
 
-- Visual renderer and repeatable character animation.
-- TTS voice generation, caption timing, music and SFX.
-- Video render and technical QC.
+- Improve scene-specific animation, motion design, sound effects and visual variety.
+- Add automated video technical QC and a stronger editorial quality gate.
 - Telegram failure/quota/completion alerts.
 - Secure YouTube OAuth, private test uploads, scheduling and persistent upload ledger.
 - Server-side two-public-uploads-per-rolling-24h enforcement.
