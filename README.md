@@ -9,6 +9,7 @@ Cloud-first production pipeline for original faceless YouTube Shorts.
 - Ranked research candidates with original source links.
 - Gemini API script generation in structured JSON mode.
 - Storyboard package generation for a recurring original stickman explainer style.
+- First-pass portrait video rendering with procedural scenes, Edge TTS narration, timed captions and FFmpeg (`render` mode).
 - Automated first-pass checks for narration length, scene count and unsupported claims.
 - Synthetic self-test mode.
 - No video rendering or YouTube upload is enabled.
@@ -19,9 +20,10 @@ Open **Actions → Shorts Factory → Run workflow**:
 - `self-test`: verifies package assembly without API keys; synthetic test only.
 - `research`: fetches and ranks RSS research leads.
 - `produce`: researches and drafts one script + storyboard using Gemini.
+- `render`: researches, drafts, then creates a first-pass MP4 preview with generated narration and captions. Rendering uses Edge TTS (online voice service) and FFmpeg; voice availability and service limits can change.
 - `dry-run` / `preflight`: configuration checks.
 
-Download the `shorts-factory-output` artifact. For a `produce` run, inspect `script-draft.json`, `storyboard.json` and `quality-report.json`.
+Download the `shorts-factory-output` artifact from the completed run. For `produce`, inspect `script-draft.json`, `storyboard.json` and `quality-report.json`. For `render`, also inspect `shorts-preview.mp4` and `render_work/captions.vtt`.
 
 ## Enable Gemini script generation
 
